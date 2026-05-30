@@ -1,0 +1,19 @@
+Erg Performance Model – Evaluation Report
+=============================================
+
+MAE (m/min): 4.818
+R²: 0.9471
+CV R² (mean ± std): 0.8284 ± 0.0622
+
+Top-10 Feature Importances:
+     Feature  Importance
+    Distance    0.351049
+  Gender_Men    0.311246
+Gender_Women    0.302137
+         Age    0.016200
+        Year    0.014809
+      Type_S    0.001133
+Verified_Yes    0.001009
+ Verified_No    0.000982
+      Type_R    0.000972
+      Type_D    0.000463
