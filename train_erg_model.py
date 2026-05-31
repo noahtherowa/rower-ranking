@@ -1,16 +1,4 @@
-"""
-Ergometer (Indoor Rowing) Performance Predictor
-================================================
-Trains a model to predict a rower's Speed (meters/minute) from their
-attributes: Age, Gender, Distance, Race Type, Verified status, and Year.
 
-Usage:
-    python train_erg_model.py --data erg.csv
-
-Outputs:
-    erg_model.pkl   – trained pipeline (preprocessing + model)
-    metrics.txt     – evaluation report
-"""
 
 import argparse
 import pickle
@@ -141,22 +129,7 @@ def main(data_path: str, output_model: str = "erg_model.pkl",
         f.write(feat_df.to_string(index=False))
     print(f"Metrics saved → {output_metrics}")
 
-    # ── 5. Example prediction ─────────────────────────────────────────────────
-    example = pd.DataFrame([{
-        "Age": 28,
-        "Gender": "Women",
-        "Distance": 2000,
-        "Type": "R",
-        "Verified": "Yes",
-        "Year": 2023,
-    }])
-    pred_speed = pipeline.predict(example)[0]
-    pred_time_sec = (2000 / pred_speed) * 60
-    mins = int(pred_time_sec // 60)
-    secs = pred_time_sec % 60
-    print(f"\nExample prediction — 28-year-old woman, 2000m race (Ranked, Verified, 2023):")
-    print(f"  Predicted Speed : {pred_speed:.1f} m/min")
-    print(f"  Predicted Time  : {mins}:{secs:05.2f}")
+    
 
 
 if __name__ == "__main__":

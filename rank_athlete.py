@@ -1,20 +1,3 @@
-"""
-Erg Athlete Ranker
-==================
-Given an athlete's age, gender, distance, and actual speed (or time),
-this script ranks them against all comparable athletes in the dataset
-using the trained model's predicted speeds as a fair baseline.
-
-Usage:
-    python rank_athlete.py --age 28 --gender Women --distance 2000 --speed 295.5
-    python rank_athlete.py --age 28 --gender Women --distance 2000 --time 6:45.0
-
-Outputs:
-    - Overall rank within gender + distance
-    - Age group rank
-    - Percentile
-    - Closest athletes above and below
-"""
 
 import argparse
 import pickle
