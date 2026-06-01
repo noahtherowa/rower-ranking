@@ -1,3 +1,20 @@
+"""
+Erg Athlete Ranker
+==================
+Given an athlete's age, gender, distance, and actual speed (or time),
+this script ranks them against all comparable athletes in the dataset
+using the trained model's predicted speeds as a fair baseline.
+
+Usage:
+    python rank_athlete.py --age 28 --gender Women --distance 2000 --speed 295.5
+    python rank_athlete.py --age 28 --gender Women --distance 2000 --time 6:45.0
+
+Outputs:
+    - Overall rank within gender + distance
+    - Age group rank
+    - Percentile
+    - Closest athletes above and below
+"""
 
 import argparse
 import pickle
@@ -84,24 +101,30 @@ def rank_athlete(age: int, gender: str, distance: int, speed: float):
     if pool.empty:
         sys.exit(f"No data found for {gender}, {distance}m.")
 
-    # Sort by residual descending (best performers first)
+    # ── Overall rank (all ages, same gender + distance) ────────────────────
+    overall_sorted = pool.sort_values("Residual", ascending=False).reset_index(drop=True)
+    overall_rank   = int((overall_sorted["Residual"] > athlete_residual).sum()) + 1
+    overall_total  = len(overall_sorted)
+    percentile     = round(100 * (1 - (overall_rank - 1) / overall_total), 1)
+
+    # ── Filter to same age group for fair neighbour comparison ────────────
+    age_group = get_age_group(age)
+    pool = pool[pool["Age_Group"] == age_group].copy()
+    if pool.empty:
+        sys.exit(f"No data found for {gender}, {distance}m, age group {age_group}.")
+
+    # Sort age group pool by residual descending for ranking
     pool = pool.sort_values("Residual", ascending=False).reset_index(drop=True)
     pool["FairRank"] = pool.index + 1
 
-    # ── Overall rank ───────────────────────────────────────────────────────
-    overall_rank  = int((pool["Residual"] > athlete_residual).sum()) + 1
-    overall_total = len(pool)
-    percentile    = round(100 * (1 - (overall_rank - 1) / overall_total), 1)
-
     # ── Age group rank ─────────────────────────────────────────────────────
-    age_group = get_age_group(age)
-    ag_pool   = pool[pool["Age_Group"] == age_group]
-    ag_rank   = int((ag_pool["Residual"] > athlete_residual).sum()) + 1
-    ag_total  = len(ag_pool)
+    ag_rank  = int((pool["Residual"] > athlete_residual).sum()) + 1
+    ag_total = len(pool)
 
-    # ── Nearest athletes ───────────────────────────────────────────────────
-    above = pool[pool["Residual"] > athlete_residual].tail(3).iloc[::-1]
-    below = pool[pool["Residual"] < athlete_residual].head(3)
+    # ── Nearest athletes by raw speed (same age group, most intuitive) ────
+    speed_sorted = pool.sort_values("Speed", ascending=False).reset_index(drop=True)
+    above = speed_sorted[speed_sorted["Speed"] > speed].tail(3).iloc[::-1]
+    below = speed_sorted[speed_sorted["Speed"] < speed].head(3)
 
     # ── Print report ───────────────────────────────────────────────────────
     print()
